@@ -1,0 +1,415 @@
+{
+	"frames": {
+		"survivor-idle_shotgun_0.png": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_1.png": {
+			"frame": {
+				"x": 316,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_10.png": {
+			"frame": {
+				"x": 631,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_11.png": {
+			"frame": {
+				"x": 946,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_12.png": {
+			"frame": {
+				"x": 1261,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_13.png": {
+			"frame": {
+				"x": 1576,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_14.png": {
+			"frame": {
+				"x": 1891,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_15.png": {
+			"frame": {
+				"x": 2206,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_16.png": {
+			"frame": {
+				"x": 2521,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_17.png": {
+			"frame": {
+				"x": 2836,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_18.png": {
+			"frame": {
+				"x": 3151,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_19.png": {
+			"frame": {
+				"x": 3466,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_2.png": {
+			"frame": {
+				"x": 3781,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_3.png": {
+			"frame": {
+				"x": 4096,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_4.png": {
+			"frame": {
+				"x": 4411,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_5.png": {
+			"frame": {
+				"x": 4726,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_6.png": {
+			"frame": {
+				"x": 5041,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_7.png": {
+			"frame": {
+				"x": 5356,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_8.png": {
+			"frame": {
+				"x": 5671,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		},
+		"survivor-idle_shotgun_9.png": {
+			"frame": {
+				"x": 5986,
+				"y": 1,
+				"w": 313,
+				"h": 207
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 313,
+				"h": 207
+			},
+			"sourceSize": {
+				"w": 313,
+				"h": 207
+			}
+		}
+	},
+	"meta": {
+		"app": "http://www.codeandweb.com/texturepacker",
+		"version": "1.0",
+		"image": "spritesheet.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 6300,
+			"h": 209
+		},
+		"scale": "1"
+	}
+}

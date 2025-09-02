@@ -1,0 +1,415 @@
+{
+	"frames": {
+		"survivor-run_0.png": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_1.png": {
+			"frame": {
+				"x": 207,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_10.png": {
+			"frame": {
+				"x": 413,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_11.png": {
+			"frame": {
+				"x": 619,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_12.png": {
+			"frame": {
+				"x": 825,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_13.png": {
+			"frame": {
+				"x": 1031,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_14.png": {
+			"frame": {
+				"x": 1237,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_15.png": {
+			"frame": {
+				"x": 1443,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_16.png": {
+			"frame": {
+				"x": 1649,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_17.png": {
+			"frame": {
+				"x": 1855,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_18.png": {
+			"frame": {
+				"x": 2061,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_19.png": {
+			"frame": {
+				"x": 2267,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_2.png": {
+			"frame": {
+				"x": 2473,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_3.png": {
+			"frame": {
+				"x": 2679,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_4.png": {
+			"frame": {
+				"x": 2885,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_5.png": {
+			"frame": {
+				"x": 3091,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_6.png": {
+			"frame": {
+				"x": 3297,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_7.png": {
+			"frame": {
+				"x": 3503,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_8.png": {
+			"frame": {
+				"x": 3709,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		},
+		"survivor-run_9.png": {
+			"frame": {
+				"x": 3915,
+				"y": 1,
+				"w": 204,
+				"h": 124
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 204,
+				"h": 124
+			},
+			"sourceSize": {
+				"w": 204,
+				"h": 124
+			}
+		}
+	},
+	"meta": {
+		"app": "http://www.codeandweb.com/texturepacker",
+		"version": "1.0",
+		"image": "spritesheet.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 4120,
+			"h": 126
+		},
+		"scale": "1"
+	}
+}

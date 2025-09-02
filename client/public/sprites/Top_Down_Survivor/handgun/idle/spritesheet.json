@@ -1,0 +1,415 @@
+{
+	"frames": {
+		"survivor-idle_handgun_0.png": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_1.png": {
+			"frame": {
+				"x": 256,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_10.png": {
+			"frame": {
+				"x": 511,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_11.png": {
+			"frame": {
+				"x": 766,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_12.png": {
+			"frame": {
+				"x": 1021,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_13.png": {
+			"frame": {
+				"x": 1276,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_14.png": {
+			"frame": {
+				"x": 1531,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_15.png": {
+			"frame": {
+				"x": 1786,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_16.png": {
+			"frame": {
+				"x": 2041,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_17.png": {
+			"frame": {
+				"x": 2296,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_18.png": {
+			"frame": {
+				"x": 2551,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_19.png": {
+			"frame": {
+				"x": 2806,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_2.png": {
+			"frame": {
+				"x": 3061,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_3.png": {
+			"frame": {
+				"x": 3316,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_4.png": {
+			"frame": {
+				"x": 3571,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_5.png": {
+			"frame": {
+				"x": 3826,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_6.png": {
+			"frame": {
+				"x": 4081,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_7.png": {
+			"frame": {
+				"x": 4336,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_8.png": {
+			"frame": {
+				"x": 4591,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		},
+		"survivor-idle_handgun_9.png": {
+			"frame": {
+				"x": 4846,
+				"y": 1,
+				"w": 253,
+				"h": 216
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 253,
+				"h": 216
+			},
+			"sourceSize": {
+				"w": 253,
+				"h": 216
+			}
+		}
+	},
+	"meta": {
+		"app": "http://www.codeandweb.com/texturepacker",
+		"version": "1.0",
+		"image": "spritesheet.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 5100,
+			"h": 218
+		},
+		"scale": "1"
+	}
+}

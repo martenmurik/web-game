@@ -1,0 +1,75 @@
+{
+	"frames": {
+		"survivor-shoot_handgun_0.png": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 255,
+				"h": 215
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 255,
+				"h": 215
+			},
+			"sourceSize": {
+				"w": 255,
+				"h": 215
+			}
+		},
+		"survivor-shoot_handgun_1.png": {
+			"frame": {
+				"x": 258,
+				"y": 1,
+				"w": 255,
+				"h": 215
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 255,
+				"h": 215
+			},
+			"sourceSize": {
+				"w": 255,
+				"h": 215
+			}
+		},
+		"survivor-shoot_handgun_2.png": {
+			"frame": {
+				"x": 515,
+				"y": 1,
+				"w": 255,
+				"h": 215
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 255,
+				"h": 215
+			},
+			"sourceSize": {
+				"w": 255,
+				"h": 215
+			}
+		}
+	},
+	"meta": {
+		"app": "http://www.codeandweb.com/texturepacker",
+		"version": "1.0",
+		"image": "spritesheet.png",
+		"format": "RGBA8888",
+		"size": {
+			"w": 771,
+			"h": 217
+		},
+		"scale": "1"
+	}
+}
