@@ -14,35 +14,29 @@ function App() {
   const [gameStarted, setGameStarted] = useState(false);
 
   useEffect(() => {
-    const handleUpdatePlayers = (playersArr) => {
+    const handlePlayerUpdate = ({ players: playersArr }) => {
       setPlayers(playersArr);
 
-      // If local player somehow not in lobby anymore, reset state
+      // If local player is no longer in the room, reset lobby state
       if (playerName && !playersArr.some((p) => p.name === playerName)) {
         setRoomId(null);
         setIsHost(false);
         setPlayers([]);
         setPlayerName("");
+        setGameStarted(false);
       }
     };
 
-    socket.on("update-players", handleUpdatePlayers);
-
+    socket.on("player-update", handlePlayerUpdate);
     return () => {
-      socket.off("update-players", handleUpdatePlayers);
+      socket.off("player-update", handlePlayerUpdate);
     };
   }, [playerName]);
 
   useEffect(() => {
-    const handleGameStart = () => {
-      setGameStarted(true);
-    };
-
+    const handleGameStart = () => setGameStarted(true);
     socket.on("game-started", handleGameStart);
-
-    return () => {
-      socket.off("game-started", handleGameStart);
-    };
+    return () => socket.off("game-started", handleGameStart);
   }, []);
 
   const gameContextValue = {
@@ -57,6 +51,7 @@ function App() {
     setRoomId,
   };
 
+  //Wrap the entire app in GameProvider so that components wrapped in it can access the values in gameContextValue
   return (
     <GameProvider value={gameContextValue}>
       {!gameStarted ? (

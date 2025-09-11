@@ -19,7 +19,7 @@ function Lobby({
       else {
         setRoomId(roomId);
         setIsHost(true);
-        setPlayerName(name); // Set local player name
+        setPlayerName(name);
         setError("");
       }
     });
@@ -34,7 +34,7 @@ function Lobby({
         else {
           setRoomId(joinRoomId);
           setIsHost(false);
-          setPlayerName(name); // Set local player name
+          setPlayerName(name);
           setError("");
         }
       }
@@ -48,6 +48,7 @@ function Lobby({
   return (
     <div>
       <h2>{roomId ? `Room ID: ${roomId}` : "Join or Create a Room"}</h2>
+
       {!roomId && (
         <>
           <input
@@ -55,16 +56,25 @@ function Lobby({
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
           />
-          <button onClick={createRoom}>Create Room</button>
+          <button onClick={createRoom} disabled={!name.trim()}>
+            Create Room
+          </button>
           <input
             value={joinRoomId}
             onChange={(e) => setJoinRoomId(e.target.value)}
             placeholder="Room ID"
           />
-          <button onClick={joinRoom}>Join Room</button>
+          <button
+            onClick={joinRoom}
+            disabled={!name.trim() || !joinRoomId.trim()}
+          >
+            Join Room
+          </button>
         </>
       )}
+
       {error && <p style={{ color: "red" }}>{error}</p>}
+
       {roomId && (
         <>
           <h3>Players:</h3>
