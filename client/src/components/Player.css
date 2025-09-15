@@ -1,3 +1,8 @@
+.player {
+  line-height: 40px;
+  font-weight: bold;
+}
+
 .health-bar {
   position: absolute;
   top: -30px;
@@ -18,7 +23,7 @@
 
 .player-name {
   position: absolute;
-  top: -30px; 
+  top: -30px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
