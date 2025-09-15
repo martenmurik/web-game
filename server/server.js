@@ -113,7 +113,7 @@ io.on("connection", (socket) => {
       x: Math.random() * (960 - 64) + 32, // Random spawns for players. Margin: 960 -  (32 left + 32 right)
       y: Math.random() * (640 - 96) + 64, // Margin: 640 - (64 top + 32 bottom)
       health: 100, // New players start with full health
-      weapon: "pistol", // Default weapon
+      weapon: "pistol", // Currently equipped weapon
       weaponAngle: 0, // Keep weapon angles in sync between clients
       isMoving: 0, // We need this to trigger walking animation 0 == standing, 1 == walking, 2 == running
       _shootFrame: null, //We need this to trigger shooting animation on other clients
@@ -131,7 +131,7 @@ io.on("connection", (socket) => {
   // Unified player update: movement, shooting, projectile, animation
   socket.on(
     "player-update",
-    ({ roomId, x, y, projectile, isMoving, weaponAngle, weapon }) => {
+    ({ roomId, x, y, projectiles = [], isMoving, weaponAngle, weapon }) => {
       const room = rooms[roomId];
       if (!room) return;
 
@@ -142,8 +142,8 @@ io.on("connection", (socket) => {
 
       // 1) Update position
       if (typeof x === "number" && typeof y === "number") {
-        player.x = Math.max(0, Math.min(MAP_WIDTH - PLAYER_SIZE, x));
-        player.y = Math.max(0, Math.min(MAP_HEIGHT - PLAYER_SIZE, y));
+        player.x = Math.max(32, Math.min(MAP_WIDTH - PLAYER_SIZE - 32, x));
+        player.y = Math.max(64, Math.min(MAP_HEIGHT - PLAYER_SIZE - 32, y));
         shouldBroadcast = true;
       }
 
@@ -163,16 +163,19 @@ io.on("connection", (socket) => {
       }
 
       // 4) Handle projectile firing
-      if (projectile) {
+      if (Array.isArray(projectiles) && projectiles.length) {
         room.projectiles = room.projectiles || [];
-        room.projectiles.push({
-          x: projectile.from.x,
-          y: projectile.from.y,
-          dir: projectile.dir,
-          ownerId: socket.id,
+        projectiles.forEach((p) => {
+          room.projectiles.push({
+            x: p.from.x,
+            y: p.from.y,
+            dir: p.dir,
+            ownerId: socket.id,
+          });
         });
         shouldBroadcast = true;
       }
+
       // 5) Update weapon
       if (typeof weapon === "string" && player.weapon !== weapon) {
         player.weapon = weapon;
