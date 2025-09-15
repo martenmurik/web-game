@@ -1,0 +1,31 @@
+.tracer-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tracer-segment {
+  position: absolute;
+  width: 40px;
+  height: 2px;
+  background: rgba(255, 234, 0, 0.9);
+  border-radius: 1px;
+  transform-origin: 0 50%;
+  mix-blend-mode: screen;
+  filter: blur(0.5px) drop-shadow(0 0 2px #ffea00);
+  transition: opacity 33ms;
+  opacity: 0;
+  animation: fadeIn 1ms forwards, fadeOut 33ms ease-out 1ms forwards;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
