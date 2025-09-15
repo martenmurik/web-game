@@ -4,7 +4,9 @@ import Player from "./Player";
 import useKeyboard from "../hooks/useKeyboard";
 import useMousePosition from "../hooks/useMousePosition";
 import useMovement from "../hooks/useMovement";
+import useWeaponShooting from "../hooks/useWeaponShooting";
 import Shop from "./Shop";
+import Tracers from "./Tracers";
 import "./Game.css";
 
 const MAP_WIDTH = 960;
@@ -12,47 +14,58 @@ const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
 const RUN_SPEED = 6;
 const WALK_SPEED = 4.5;
-const PROJECTILE_HEIGHT = 6;
-const PROJECTILE_WIDTH = 6;
+
+//Firerate delays in ms
+const WEAPON_FIRERATES = {
+  pistol: 500,
+  rifle: 150,
+  shotgun: 800,
+};
 
 function Game() {
   const { socket, playerName, roomId, players } = useGame();
 
   const [shootFrame, setShootFrame] = useState(null);
 
-  //Shop states
-  const [money, setMoney] = useState(500);
-
-  // State
+  const gameAreaRef = useRef(null);
+  // States
   const [allPlayers, setAllPlayers] = useState(players);
   const [projectiles, setProjectiles] = useState([]);
+  const [money, setMoney] = useState(500);
   const [localPlayer, setLocalPlayer] = useState(() => {
-    const me = players.find((p) => p.name === playerName);
-    return (
-      me || {
-        name: playerName,
-        x: 100,
-        y: 100,
-        health: 100,
-        weapon: "pistol",
-        weaponAngle: 0,
-        isMoving: 0,
-        _shootFrame: null,
-      }
-    );
+    const me = players.find((p) => p.name === playerName) || {};
+    return {
+      name: playerName,
+      x: 100,
+      y: 100,
+      health: 100,
+      weapon: "pistol",
+      weaponAngle: 0,
+      isMoving: 0,
+      _shootFrame: null,
+      ...me,
+    };
   });
+  // Mouse position from custom hook
+  const mousePos = useMousePosition(gameAreaRef);
 
   // Refs
   const localPlayerRef = useRef(localPlayer);
-  const gameAreaRef = useRef(null);
+  // Keyboard input from custom hook
   const keysRef = useKeyboard();
-  const mousePos = useMousePosition(gameAreaRef);
+  const mousePosRef = useRef(mousePos);
+
+  // Keep mousePosRef in sync
+  useEffect(() => {
+    mousePosRef.current = mousePos;
+  }, [mousePos]);
 
   // Keep localPlayerRef in sync
   useEffect(() => {
     localPlayerRef.current = localPlayer;
   }, [localPlayer]);
 
+  // Movement logic from the custom hook.
   useMovement(
     keysRef,
     localPlayerRef,
@@ -68,6 +81,16 @@ function Game() {
     roomId
   );
 
+  //Get the shooting logic from the custom hook.
+  useWeaponShooting({
+    gameAreaRef,
+    localPlayerRef,
+    weaponFireRates: WEAPON_FIRERATES,
+    socket,
+    roomId,
+    mousePosRef,
+  });
+
   // Calculate weapon angle based on mouse position
   useEffect(() => {
     const me = localPlayerRef.current;
@@ -75,7 +98,10 @@ function Game() {
 
     const cx = me.x + PLAYER_SIZE / 2;
     const cy = me.y + PLAYER_SIZE / 2;
-    const angle = Math.atan2(mousePos.y - cy, mousePos.x - cx);
+    const angle = Math.atan2(
+      mousePosRef.current.y - cy,
+      mousePosRef.current.x - cx
+    );
 
     setLocalPlayer((prev) => {
       if (prev.weaponAngle === angle) return prev;
@@ -88,40 +114,6 @@ function Game() {
     localPlayer.y,
   ]);
 
-  // Shoot projectile
-  const fireProjectile = () => {
-    const me = localPlayerRef.current;
-    if (!me) return;
-
-    const startX = me.x + PLAYER_SIZE / 2;
-    const startY = me.y + PLAYER_SIZE / 2;
-    const dx = mousePos.x - startX;
-    const dy = mousePos.y - startY;
-    const len = Math.hypot(dx, dy) || 1;
-
-    socket.emit("player-update", {
-      roomId,
-      x: me.x,
-      y: me.y,
-      weaponAngle: me.weaponAngle,
-      projectile: {
-        from: { x: startX, y: startY },
-        dir: { x: dx / len, y: dy / len },
-      },
-    });
-    setShootFrame(0);
-  };
-
-  // Mouse click to fire
-  useEffect(() => {
-    const click = (e) => {
-      if (!gameAreaRef.current?.contains(e.target)) return;
-      fireProjectile();
-    };
-    window.addEventListener("mousedown", click);
-    return () => window.removeEventListener("mousedown", click);
-  }, [localPlayer]);
-
   // Handle server updates
   useEffect(() => {
     const handleUpdate = ({
@@ -132,21 +124,21 @@ function Game() {
       setProjectiles(updatedProjectiles || []);
       const me = updatedPlayers.find((p) => p.name === playerName);
       if (me) {
-        setLocalPlayer((prev) => ({
-          ...prev,
-          weapon: me.weapon,
-          health: me.health,
-        }));
+        setLocalPlayer((prev) => {
+          const next = { ...prev, health: me.health };
+          if (typeof me.weapon === "string") {
+            next.weapon = me.weapon;
+          }
+          return next;
+        });
       }
     };
     socket.on("player-update", handleUpdate);
     return () => socket.off("player-update", handleUpdate);
   }, [socket, playerName]);
-  const me = allPlayers.find((p) => p.name === playerName) || {};
+
   return (
     <div className="game">
-      <Shop money={money} setMoney={setMoney} currentWeapon={me.weapon} />
-
       <div
         className="game-area"
         ref={gameAreaRef}
@@ -181,25 +173,21 @@ function Game() {
               keys={keysRef}
               shootFrame={isLocal ? shootFrame : null}
               setShootFrame={isLocal ? setShootFrame : () => {}}
+              playerSize={PLAYER_SIZE}
             />
           );
         })}
         {/* Projectiles */}
-        {projectiles.map((proj, idx) => (
-          <div
-            key={idx}
-            className="projectile"
-            style={{
-              position: "absolute",
-              left: `${proj.x - PROJECTILE_WIDTH / 2}px`,
-              top: `${proj.y - PROJECTILE_HEIGHT / 2}px`,
-              width: `${PROJECTILE_WIDTH}px`,
-              height: `${PROJECTILE_HEIGHT}px`,
-              backgroundColor: "#ffea00", // yellow for a nice tracer effect
-              borderRadius: 0,
-            }}
-          />
-        ))}
+        <Tracers projectiles={projectiles} />
+        <Shop
+          money={money}
+          setMoney={setMoney}
+          currentWeapon={localPlayerRef.current.weapon}
+          keysRef={keysRef}
+          onEquip={(w) => {
+            setLocalPlayer((p) => ({ ...p, weapon: w }));
+          }}
+        />
       </div>
     </div>
   );
