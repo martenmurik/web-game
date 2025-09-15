@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-
+//This hook handles player movement based on keyboard input and updates the player's position and state accordingly.
 export default function useMovement(
   keysRef,
   localPlayerRef,
@@ -38,7 +38,7 @@ export default function useMovement(
         const mag = Math.hypot(dx, dy);
         dx /= mag;
         dy /= mag;
-        nx = clamp(me.x + dx * speed, 24, MAP_WIDTH - PLAYER_SIZE - 24);
+        nx = clamp(me.x + dx * speed, 32, MAP_WIDTH - PLAYER_SIZE - 32);
         ny = clamp(me.y + dy * speed, 64, MAP_HEIGHT - PLAYER_SIZE - 32);
       }
 
@@ -53,7 +53,6 @@ export default function useMovement(
           x: nx,
           y: ny,
           isMoving,
-          weaponAngle: updated.weaponAngle,
         });
       }
 
