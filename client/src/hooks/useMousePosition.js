@@ -1,21 +1,18 @@
 import { useState, useEffect, useRef } from "react";
-
+//This hook tracks the mouse position relative to a specified game area element.
 export default function useMousePosition(gameAreaRef) {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const frame = useRef(null);
+  const frame = useRef();
 
   useEffect(() => {
     if (!gameAreaRef.current) return;
 
     const handleMouseMove = (e) => {
-      // throttle into the next repaint
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
-        const rect = gameAreaRef.current.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        // only update when the position actually changes
+        const { left, top } = gameAreaRef.current.getBoundingClientRect();
+        const x = e.clientX - left;
+        const y = e.clientY - top;
         setMousePos((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
       });
     };
@@ -25,7 +22,7 @@ export default function useMousePosition(gameAreaRef) {
       window.removeEventListener("mousemove", handleMouseMove);
       cancelAnimationFrame(frame.current);
     };
-  }, []); // ← run this effect exactly once
+  }, [gameAreaRef]);
 
   return mousePos;
 }
