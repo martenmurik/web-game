@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-
+//This hook tracks keyboard input and maintains the state of pressed keys.
 export default function useKeyboard() {
   const keys = useRef({});
 
