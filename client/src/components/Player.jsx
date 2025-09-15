@@ -11,6 +11,7 @@ const Player = ({
   isMoving,
   shootFrame,
   setShootFrame,
+  playerSize,
 }) => {
   const { socket } = useGame();
   const [frameIndex, setFrameIndex] = useState(0);
@@ -223,7 +224,6 @@ const Player = ({
     isLocal ? shootFrame : player._shootFrame
   );
 
-  const PLAYER_BOX = 50;
   const SPRITE_TARGET_HEIGHT = 38;
 
   function getScale(frame) {
@@ -239,10 +239,10 @@ const Player = ({
       className="player"
       style={{
         position: "absolute",
-        left: Math.round(player.position.x - PLAYER_BOX / 2),
-        top: Math.round(player.position.y - PLAYER_BOX / 2),
-        width: PLAYER_BOX,
-        height: PLAYER_BOX,
+        left: player.position.x,
+        top: player.position.y,
+        width: playerSize,
+        height: playerSize,
         zIndex: 2,
         pointerEvents: "none",
         userSelect: "none",
