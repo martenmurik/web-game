@@ -16,6 +16,14 @@ const PROJECTILE_SPEED = 40; // Consistent projectile speed
 
 const rooms = {}; // { roomId: { hostId, players: [...], projectiles: [...] } }
 
+// Generate random spawn position
+function getRandomSpawnPosition() {
+  return {
+    x: Math.random() * (MAP_WIDTH - 128) + 64,
+    y: Math.random() * (MAP_HEIGHT - 160) + 96,
+  };
+}
+
 // Helper for projectile movement and collision
 function updateProjectiles(roomId) {
   const room = rooms[roomId];
@@ -33,6 +41,7 @@ function updateProjectiles(roomId) {
   room.projectiles.forEach((proj) => {
     room.players.forEach((p) => {
       if (
+        !p.isDead &&
         p.id !== proj.ownerId &&
         Math.hypot(
           p.x + PLAYER_SIZE / 2 - proj.x,
@@ -42,6 +51,12 @@ function updateProjectiles(roomId) {
         p.health = Math.max(0, (p.health || 100) - 20);
         proj.hit = true;
         console.log(`Player ${p.name} hit! Health: ${p.health}`);
+        
+        // Mark player as dead if health reaches 0
+        if (p.health <= 0) {
+          p.isDead = true;
+          console.log(`Player ${p.name} died!`);
+        }
       }
     });
   });
@@ -86,6 +101,7 @@ io.on("connection", (socket) => {
           x: 100,
           y: 100,
           health: 100,
+          isDead: false,
         },
       ],
       projectiles: [],
@@ -106,21 +122,43 @@ io.on("connection", (socket) => {
       return callback({ error: "Name taken" });
     if (room.players.length >= 4) return callback({ error: "Room is full" });
 
+    const spawnPos = getRandomSpawnPosition();
+    
     room.players.push({
       id: socket.id,
       name: playerName,
       isHost: false,
-      x: Math.random() * (960 - 64) + 32, // Random spawns for players. Margin: 960 -  (32 left + 32 right)
-      y: Math.random() * (640 - 96) + 64, // Margin: 640 - (64 top + 32 bottom)
-      health: 100, // New players start with full health
-      weapon: "pistol", // Currently equipped weapon
-      weaponAngle: 0, // Keep weapon angles in sync between clients
-      isMoving: 0, // We need this to trigger walking animation 0 == standing, 1 == walking, 2 == running
-      _shootFrame: null, //We need this to trigger shooting animation on other clients
+      x: spawnPos.x,
+      y: spawnPos.y,
+      health: 100,
+      isDead: false,
+      weapon: "pistol",
+      weaponAngle: 0,
+      isMoving: 0,
+      _shootFrame: null,
     });
     socket.join(roomId);
     emitPlayers(roomId);
     callback({});
+  });
+
+  // Handle player respawn
+  socket.on("player-respawn", ({ roomId }) => {
+    const room = rooms[roomId];
+    if (!room) return;
+
+    const player = room.players.find((p) => p.id === socket.id);
+    if (!player) return;
+    
+    const spawnPos = getRandomSpawnPosition();
+    
+    player.isDead = false;
+    player.health = 100;
+    player.x = spawnPos.x;
+    player.y = spawnPos.y;
+    
+    console.log(`Player ${player.name} respawned at ${player.x}, ${player.y}`);
+    emitPlayers(roomId);
   });
 
   // Start game
@@ -137,6 +175,9 @@ io.on("connection", (socket) => {
 
       const player = room.players.find((p) => p.id === socket.id);
       if (!player) return;
+      
+      // Don't process movement updates for dead players
+      if (player.isDead) return;
 
       let shouldBroadcast = false;
 
@@ -216,7 +257,7 @@ io.on("connection", (socket) => {
           }
           emitPlayers(roomId);
         }
-        break; // Player found and processed, no need to check other rooms
+        break;
       }
     }
   });
