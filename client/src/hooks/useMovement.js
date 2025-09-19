@@ -6,13 +6,20 @@ export default function useMovement(
   setLocalPlayer,
   { MAP_WIDTH, MAP_HEIGHT, PLAYER_SIZE, RUN_SPEED, WALK_SPEED },
   socket,
-  roomId
+  roomId,
+  isPaused
 ) {
   useEffect(() => {
     let raf;
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
     const step = () => {
+
+      if (isPaused) {
+        raf = requestAnimationFrame(step);
+        return;
+      }
+
       const keys = keysRef.current;
       const shift = keys.shiftleft || keys.shiftright;
       const speed = shift ? RUN_SPEED : WALK_SPEED;
@@ -61,5 +68,5 @@ export default function useMovement(
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [isPaused]);
 }

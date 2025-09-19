@@ -288,12 +288,32 @@ io.on("connection", (socket) => {
     socket.leave(roomId);
   });
 
+  // Pause game
+  socket.on("pause-game", ({ roomId, playerName }) => {
+    const room = rooms[roomId];
+    if (room && !room.paused) {
+      room.paused = true;
+      room.pausedBy = playerName;
+      io.to(roomId).emit("game-paused", { playerName });
+    }
+  });
+
+  // Resume Game
+  socket.on("resume-game", ({ roomId, playerName }) => {
+    const room = rooms[roomId];
+    if (room && room.paused) {
+      room.paused = false;
+      room.pausedBy = null;
+      io.to(roomId).emit("game-resumed", { playerName });
+    }
+  });
+
   // Unified player update: movement, shooting, projectile, animation
   socket.on(
     "player-update",
     ({ roomId, x, y, projectiles = [], isMoving, weaponAngle, weapon }) => {
       const room = rooms[roomId];
-      if (!room) return;
+      if (!room || room.paused) return;
 
       const player = room.players.find((p) => p.id === socket.id);
       if (!player) return;
@@ -363,6 +383,9 @@ io.on("connection", (socket) => {
         const disconnectedPlayer = room.players[playerIndex];
         console.log(`Player ${disconnectedPlayer.name} left room ${roomId} (disconnected)`);
 
+        // Notify remaining players that someone quit
+        socket.to(roomId).emit("player-quit", { playerName: disconnectedPlayer.name });
+
         room.players.splice(playerIndex, 1);
 
         if (room.players.length === 0) {
@@ -396,7 +419,7 @@ io.on("connection", (socket) => {
 setInterval(() => {
   for (const roomId in rooms) {
     const room = rooms[roomId];
-    if (room && room.projectiles && room.projectiles.length > 0) {
+    if (room && !room.paused && room.projectiles && room.projectiles.length > 0) {
       updateProjectiles(roomId);
       emitPlayers(roomId);
     }

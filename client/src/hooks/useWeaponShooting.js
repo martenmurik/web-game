@@ -11,6 +11,7 @@ export default function useWeaponShooting({
   socket,
   roomId,
   mousePosRef,
+  isPaused,
 }) {
   const lastTimeFired = useRef(0);
   const timeoutRef = useRef(null);
@@ -74,7 +75,7 @@ export default function useWeaponShooting({
     let firing = false;
 
     const onDown = (e) => {
-      if (e.button !== 0) return;
+      if (isPaused || e.button !== 0) return;
       if (!gameAreaRef.current?.contains(e.target)) return;
       firing = true;
       tryFire();
@@ -107,5 +108,5 @@ export default function useWeaponShooting({
       window.removeEventListener("mouseup", onUp);
       clearTimeout(timeoutRef.current);
     };
-  }, [gameAreaRef, localPlayerRef, weaponFireRates, tryFire]);
+  }, [gameAreaRef, localPlayerRef, weaponFireRates, tryFire, isPaused]);
 }

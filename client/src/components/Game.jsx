@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useGame } from "./GameContext";
 import Player from "./Player";
 import useKeyboard from "../hooks/useKeyboard";
@@ -9,6 +9,8 @@ import Shop from "./Shop";
 import Tracers from "./Tracers";
 import RespawnScreen from "./RespawnScreen";
 import Scoreboard from "./Scoreboard";
+import InGameMenu from "./InGameMenu";
+import Notification from "./Notification";
 import "./Game.css";
 
 const MAP_WIDTH = 960;
@@ -55,10 +57,17 @@ function Game() {
       ...me,
     };
   });
+  
+  const [isPaused, setIsPaused] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [notificationMessage, setNotificationMessage] = useState("");
+  const notificationId = useRef(0);
+
   // Mouse position from custom hook
   const mousePos = useMousePosition(gameAreaRef);
 
   // Refs
+  const lastAngleUpdateTime = useRef(0);
   const localPlayerRef = useRef(localPlayer);
   // Keyboard input from custom hook
   const keysRef = useKeyboard();
@@ -127,7 +136,8 @@ function Game() {
       WALK_SPEED,
     },
     socket,
-    roomId
+    roomId,
+    isPaused || isMenuOpen
   );
 
   useWeaponShooting({
@@ -137,10 +147,15 @@ function Game() {
     socket,
     roomId,
     mousePosRef,
+    isPaused: isPaused || isMenuOpen
   });
 
   // Calculate weapon angle based on mouse position
   useEffect(() => {
+    const now = Date.now();
+    if (now - lastAngleUpdateTime.current < 16) {
+      return; // Exit early if we updated too recently
+    }
     const me = localPlayerRef.current;
     if (!me || me.isDead) return;
 
@@ -151,10 +166,18 @@ function Game() {
       mousePosRef.current.x - cx
     );
 
-    setLocalPlayer((prev) => {
-      if (prev.weaponAngle === angle) return prev;
-      return { ...prev, weaponAngle: angle };
-    });
+    if (localPlayerRef.current.weaponAngle !== angle) {
+      // 1. Update the local state immediately for a responsive feel.
+      setLocalPlayer((prev) => ({ ...prev, weaponAngle: angle }));
+
+      // 2. **FIX:** Emit the new angle to the server so other players can see it.
+      socket.emit("player-update", {
+        roomId,
+        weaponAngle: angle,
+      });
+      
+      lastAngleUpdateTime.current = now;
+    }
   }, [
     mousePos.x,
     mousePos.y,
@@ -176,6 +199,11 @@ function Game() {
 
   // Handle server updates
   useEffect(() => {
+    const showNotification = (msg) => {
+        notificationId.current += 1;
+        setNotificationMessage(`${msg}#${notificationId.current}`);
+    }
+  
     const handleUpdate = ({
       players: updatedPlayers,
       projectiles: updatedProjectiles,
@@ -199,6 +227,22 @@ function Game() {
         });
       }
     };
+
+    const handleGamePaused = ({ playerName: pauser }) => {
+      setIsPaused(true);
+      showNotification(`${pauser} paused the game.`);
+    };
+
+    const handleGameResumed = ({ playerName: resumer }) => {
+      setIsPaused(false);
+      setIsMenuOpen(false);
+      showNotification(`${resumer} resumed the game.`);
+    };
+
+    const handlePlayerQuit = ({ playerName: quitter }) => {
+      showNotification(`${quitter} has left the game.`);
+    };
+
     socket.on("player-update", handleUpdate);
     
     const handleGameEnded = () => {
@@ -206,9 +250,18 @@ function Game() {
     };
     socket.on("game-ended", handleGameEnded);
     
+    socket.on("game-paused", handleGamePaused);
+    socket.on("game-resumed", handleGameResumed);
+    socket.on("player-quit", handlePlayerQuit);
+
     return () => {
+      {
       socket.off("player-update", handleUpdate);
       socket.off("game-ended", handleGameEnded);
+    };
+      socket.off("game-paused", handleGamePaused);
+      socket.off("game-resumed", handleGameResumed);
+      socket.off("player-quit", handlePlayerQuit);
     };
   }, [socket, playerName]);
 
@@ -238,6 +291,26 @@ function Game() {
     };
   }, [socket, GAME_DURATION]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.code === "Escape") setIsMenuOpen((prev) => !prev);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handlePause = useCallback(() => socket.emit("pause-game", { roomId, playerName }), [socket, roomId, playerName]);
+  const handleResume = useCallback(() => socket.emit("resume-game", { roomId, playerName }), [socket, roomId, playerName]);
+  const handleQuit = useCallback(() => {
+    socket.disconnect();
+  }, [socket]);
+  
+  const pauseOverlay = isPaused && !isMenuOpen && (
+    <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', color: 'white', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '2rem', zIndex: 99 }}>
+      Game Paused
+    </div>
+  );
+
   return (
     <div className="game">
       <div
@@ -257,6 +330,9 @@ function Game() {
           {formatTime(timeLeft)}
         </div>
         
+        {isMenuOpen && <InGameMenu isPaused={isPaused} onPause={handlePause} onResume={handleResume} onQuit={handleQuit} />}
+        {pauseOverlay}
+        <Notification message={notificationMessage} />
         {allPlayers.map((p) => {
           if (p.isDead) return null;
           
