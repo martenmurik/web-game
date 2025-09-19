@@ -8,6 +8,7 @@ import useWeaponShooting from "../hooks/useWeaponShooting";
 import Shop from "./Shop";
 import Tracers from "./Tracers";
 import RespawnScreen from "./RespawnScreen";
+import Scoreboard from "./Scoreboard";
 import "./Game.css";
 
 const MAP_WIDTH = 960;
@@ -15,6 +16,7 @@ const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
 const RUN_SPEED = 6;
 const WALK_SPEED = 4.5;
+const GAME_DURATION = 1 * 60;
 
 //Firerate delays in ms
 const WEAPON_FIRERATES = {
@@ -27,6 +29,9 @@ function Game() {
   const { socket, playerName, roomId, players } = useGame();
 
   const [shootFrame, setShootFrame] = useState(null);
+  const [showScoreboard, setShowScoreboard] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
+  const [gameEnded, setGameEnded] = useState(false);
 
   const gameAreaRef = useRef(null);
   // States
@@ -45,6 +50,8 @@ function Game() {
       isMoving: 0,
       isDead: false,
       _shootFrame: null,
+      kills: 0,
+      deaths: 0,
       ...me,
     };
   });
@@ -66,6 +73,46 @@ function Game() {
   useEffect(() => {
     localPlayerRef.current = localPlayer;
   }, [localPlayer]);
+
+  // Game timer logic
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      setGameEnded(true);
+      socket.emit("game-ended", { roomId });
+      return;
+    }
+    
+    const timerId = setInterval(() => {
+      setTimeLeft(prev => prev - 1);
+    }, 1000);
+    
+    return () => clearInterval(timerId);
+  }, [timeLeft, socket, roomId]);
+
+  // Tab key listener for scoreboard
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        setShowScoreboard(true);
+      }
+    };
+    
+    const handleKeyUp = (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        setShowScoreboard(false);
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
 
   // Movement logic from the custom hook
   useMovement(
@@ -120,6 +167,13 @@ function Game() {
     socket.emit("player-respawn", { roomId });
   };
 
+  // Format time as MM:SS
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
   // Handle server updates
   useEffect(() => {
     const handleUpdate = ({
@@ -134,7 +188,9 @@ function Game() {
           const next = { 
             ...prev, 
             health: me.health,
-            isDead: me.isDead
+            isDead: me.isDead,
+            kills: me.kills || prev.kills || 0,
+            deaths: me.deaths || prev.deaths || 0
           };
           if (typeof me.weapon === "string") {
             next.weapon = me.weapon;
@@ -144,8 +200,43 @@ function Game() {
       }
     };
     socket.on("player-update", handleUpdate);
-    return () => socket.off("player-update", handleUpdate);
+    
+    const handleGameEnded = () => {
+      setGameEnded(true);
+    };
+    socket.on("game-ended", handleGameEnded);
+    
+    return () => {
+      socket.off("player-update", handleUpdate);
+      socket.off("game-ended", handleGameEnded);
+    };
   }, [socket, playerName]);
+
+  useEffect(() => {
+    const handleGameRestart = () => {
+      // Reset timer
+      setTimeLeft(GAME_DURATION);
+      // Reset game ended state
+      setGameEnded(false);
+      // Hide scoreboard
+      setShowScoreboard(false);
+      
+      // Reset player state
+      setLocalPlayer(prev => ({
+        ...prev,
+        health: 100,
+        isDead: false,
+        kills: 0,
+        deaths: 0,
+      }));
+    };
+    
+    socket.on("game-restarted", handleGameRestart);
+    
+    return () => {
+      socket.off("game-restarted", handleGameRestart);
+    };
+  }, [socket, GAME_DURATION]);
 
   return (
     <div className="game">
@@ -161,6 +252,11 @@ function Game() {
           overflow: "hidden",
         }}
       >
+        {/* Game Timer */}
+        <div className="game-timer">
+          {formatTime(timeLeft)}
+        </div>
+        
         {allPlayers.map((p) => {
           if (p.isDead) return null;
           
@@ -178,6 +274,8 @@ function Game() {
                 weapon: playerData.weapon,
                 isDead: playerData.isDead,
                 _shootFrame: playerData._shootFrame,
+                kills: playerData.kills || 0,
+                deaths: playerData.deaths || 0
               }}
               isLocal={isLocal}
               weapon={playerData.weapon}
@@ -193,7 +291,7 @@ function Game() {
         <Tracers projectiles={projectiles} />
         
         {/* Only show shop for living players */}
-        {!localPlayer.isDead && (
+        {!localPlayer.isDead && !gameEnded && (
           <Shop
             money={money}
             setMoney={setMoney}
@@ -205,9 +303,16 @@ function Game() {
           />
         )}
         
-        {localPlayer.isDead && (
+        {localPlayer.isDead && !gameEnded && (
           <RespawnScreen onRespawn={handleRespawn} />
         )}
+
+        {/* Show scoreboard when Tab is pressed or game has ended */}
+        <Scoreboard 
+          players={allPlayers} 
+          isVisible={showScoreboard || gameEnded}
+          gameEnded={gameEnded} 
+        />
       </div>
     </div>
   );

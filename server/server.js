@@ -12,9 +12,10 @@ const io = new Server(server, {
 const MAP_WIDTH = 960;
 const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
-const PROJECTILE_SPEED = 40; // Consistent projectile speed
+const PROJECTILE_SPEED = 40;
+const GAME_DURATION = 1 * 60;
 
-const rooms = {}; // { roomId: { hostId, players: [...], projectiles: [...] } }
+const rooms = {}; // { roomId: { hostId, players: [...], projectiles: [...], gameStartTime: timestamp } }
 
 // Generate random spawn position
 function getRandomSpawnPosition() {
@@ -48,14 +49,23 @@ function updateProjectiles(roomId) {
           p.y + PLAYER_SIZE / 2 - proj.y
         ) < 25
       ) {
-        p.health = Math.max(0, (p.health || 100) - 20);
+        const prevHealth = p.health || 100;
+        p.health = Math.max(0, prevHealth - 20);
         proj.hit = true;
         console.log(`Player ${p.name} hit! Health: ${p.health}`);
         
         // Mark player as dead if health reaches 0
         if (p.health <= 0) {
           p.isDead = true;
+          p.deaths = (p.deaths || 0) + 1;
           console.log(`Player ${p.name} died!`);
+          
+          // Find shooter and increment kills
+          const shooter = room.players.find(shooter => shooter.id === proj.ownerId);
+          if (shooter) {
+            shooter.kills = (shooter.kills || 0) + 1;
+            console.log(`Player ${shooter.name} got a kill! Kills: ${shooter.kills}`);
+          }
         }
       }
     });
@@ -83,6 +93,35 @@ const emitPlayers = (roomId) => {
   }
 };
 
+// Helper to restart game
+function restartGame(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+
+  // Reset game time
+  room.gameStartTime = Date.now();
+  
+  // Reset player states
+  room.players.forEach(p => {
+    const spawnPos = getRandomSpawnPosition();
+    p.x = spawnPos.x;
+    p.y = spawnPos.y;
+    p.health = 100;
+    p.isDead = false;
+    p.kills = 0;
+    p.deaths = 0;
+    p.votedContinue = false; // Reset votes
+  });
+  
+  // Clear projectiles
+  room.projectiles = [];
+  
+  // Notify clients that game is restarting
+  console.log(`Game restarted in room ${roomId}`);
+  io.to(roomId).emit("game-restarted");
+  emitPlayers(roomId);
+}
+
 io.on("connection", (socket) => {
   console.log("New client:", socket.id);
 
@@ -102,6 +141,9 @@ io.on("connection", (socket) => {
           y: 100,
           health: 100,
           isDead: false,
+          kills: 0,
+          deaths: 0,
+          votedContinue: false,
         },
       ],
       projectiles: [],
@@ -136,6 +178,9 @@ io.on("connection", (socket) => {
       weaponAngle: 0,
       isMoving: 0,
       _shootFrame: null,
+      kills: 0,
+      deaths: 0,
+      votedContinue: false,
     });
     socket.join(roomId);
     emitPlayers(roomId);
@@ -163,7 +208,84 @@ io.on("connection", (socket) => {
 
   // Start game
   socket.on("start-game", (roomId) => {
-    io.to(roomId).emit("game-started");
+    const room = rooms[roomId];
+    if (room) {
+      // Reset any previous votes
+      room.players.forEach(p => {
+        p.votedContinue = false;
+      });
+      
+      room.gameStartTime = Date.now();
+      io.to(roomId).emit("game-started");
+    }
+  });
+
+  // End game
+  socket.on("game-ended", ({ roomId }) => {
+    io.to(roomId).emit("game-ended");
+  });
+
+  // Player votes to continue
+  socket.on("player-continue-vote", ({ roomId }) => {
+    const room = rooms[roomId];
+    if (!room) return;
+
+    const player = room.players.find((p) => p.id === socket.id);
+    if (!player) return;
+
+    // Mark this player as voted
+    player.votedContinue = true;
+    console.log(`Player ${player.name} voted to continue in room ${roomId}`);
+    
+    // Check if all players have voted
+    const allVoted = room.players.every(p => p.votedContinue);
+    
+    // If everyone has voted, restart the game
+    if (allVoted) {
+      console.log(`All players voted to continue in room ${roomId}. Restarting game.`);
+      restartGame(roomId);
+    } else {
+      // Just update player states to show the vote
+      emitPlayers(roomId);
+    }
+  });
+
+  // Leave room
+  socket.on("leave-room", ({ roomId }) => {
+    const room = rooms[roomId];
+    if (!room) return;
+    
+    // Remove player from room
+    const playerIndex = room.players.findIndex((p) => p.id === socket.id);
+    if (playerIndex !== -1) {
+      const leavingPlayer = room.players[playerIndex];
+      console.log(`Player ${leavingPlayer.name} left room ${roomId} manually`);
+      
+      room.players.splice(playerIndex, 1);
+      
+      // If room is now empty, delete it
+      if (room.players.length === 0) {
+        console.log(`Room ${roomId} deleted - no players remaining after leave`);
+        delete rooms[roomId];
+      } else {
+        // Reassign host if needed
+        if (leavingPlayer.isHost && room.players.length > 0) {
+          room.players[0].isHost = true;
+          room.hostId = room.players[0].id;
+          console.log(`${room.players[0].name} is now host of room ${roomId} after leave`);
+        }
+        
+        // Check if everyone remaining has voted to continue
+        if (room.players.length > 0 && room.players.every(p => p.votedContinue)) {
+          restartGame(roomId);
+        } else {
+          // Just broadcast player update
+          emitPlayers(roomId);
+        }
+      }
+    }
+    
+    socket.leave(roomId);
   });
 
   // Unified player update: movement, shooting, projectile, animation
@@ -239,7 +361,7 @@ io.on("connection", (socket) => {
 
       if (playerIndex !== -1) {
         const disconnectedPlayer = room.players[playerIndex];
-        console.log(`Player ${disconnectedPlayer.name} left room ${roomId}`);
+        console.log(`Player ${disconnectedPlayer.name} left room ${roomId} (disconnected)`);
 
         room.players.splice(playerIndex, 1);
 
@@ -255,7 +377,14 @@ io.on("connection", (socket) => {
               `${room.players[0].name} is now host of room ${roomId}`
             );
           }
-          emitPlayers(roomId);
+          
+          // Check if everyone remaining has voted to continue
+          if (room.players.length > 0 && room.players.every(p => p.votedContinue)) {
+            console.log(`After player disconnected, all remaining players had voted to continue. Restarting game.`);
+            restartGame(roomId);
+          } else {
+            emitPlayers(roomId);
+          }
         }
         break;
       }
@@ -281,7 +410,7 @@ setInterval(() => {
     console.log(`Active rooms: ${roomCount}`);
     Object.entries(rooms).forEach(([roomId, room]) => {
       console.log(
-        `  Room ${roomId}: ${room.players.length} players, ${room.projectiles.length} projectiles`
+        `  Room ${roomId}: ${room.players.length} players, ${room.projectiles.length} projectiles, votes: ${room.players.filter(p => p.votedContinue).length}/${room.players.length}`
       );
     });
   }
