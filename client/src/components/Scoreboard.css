@@ -1,0 +1,142 @@
+.scoreboard-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.scoreboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.game-over-banner {
+  background-color: rgba(0, 0, 0, 0.9);
+  border: 2px solid red;
+  border-radius: 8px;
+  padding: 10px 20px;
+  text-align: center;
+}
+
+.game-over-banner h1 {
+  color: red;
+  font-size: 32px;
+  margin-bottom: 5px;
+}
+
+.game-over-banner p {
+  color: white;
+  font-size: 18px;
+  margin: 0;
+}
+
+.scoreboard {
+  background-color: rgba(0, 0, 0, 0.85);
+  border: 2px solid #3f51b5;
+  border-radius: 8px;
+  padding: 1rem;
+  min-width: 500px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.scoreboard h2 {
+  color: #fff;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.scoreboard table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scoreboard th, .scoreboard td {
+  padding: 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid #444;
+}
+
+.scoreboard th {
+  color: #3f51b5;
+  font-weight: bold;
+  border-bottom: 2px solid #3f51b5;
+}
+
+.scoreboard tr:last-child td {
+  border-bottom: none;
+}
+
+.winner td {
+  font-weight: bold;
+  color: gold;
+  background-color: rgba(255, 215, 0, 0.1);
+}
+
+.game-over-controls {
+  margin-top: 20px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.return-button {
+  background-color: #f44336;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.return-button:hover {
+  background-color: #d32f2f;
+}
+
+.return-button:active {
+  background-color: #b71c1c;
+}
+
+.continue-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.continue-button:hover {
+  background-color: #388e3c;
+}
+
+.continue-button:active {
+  background-color: #1b5e20;
+}
+
+.continue-button.voted {
+  background-color: #81c784;
+  cursor: default;
+}
+
+.voted-yes {
+  color: #4caf50;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.voted-no {
+  color: #888;
+  font-size: 18px;
+}

@@ -26,3 +26,69 @@
   pointer-events: none;
   user-select: none;
 }
+
+.game {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  gap: 12px;
+}
+
+.game-area {
+  position: relative;
+  border: 2px solid #333;
+  margin: 0 auto;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  cursor: url("/assets/crosshair.png") 16 16, crosshair;
+}
+
+/* Health display */
+.health-display {
+  position: absolute;
+  width: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: #222;
+  font-weight: bold;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Game Timer */
+.game-timer {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  font-size: 24px;
+  padding: 5px 15px;
+  border-radius: 20px;
+  z-index: 5;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+/* Game Over */
+.game-over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 20px 40px;
+  border-radius: 10px;
+  text-align: center;
+  z-index: 110;
+  border: 2px solid red;
+}
+
+.game-over h2 {
+  color: red;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
