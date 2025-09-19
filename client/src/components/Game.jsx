@@ -7,6 +7,7 @@ import useMovement from "../hooks/useMovement";
 import useWeaponShooting from "../hooks/useWeaponShooting";
 import Shop from "./Shop";
 import Tracers from "./Tracers";
+import RespawnScreen from "./RespawnScreen";
 import "./Game.css";
 
 const MAP_WIDTH = 960;
@@ -42,6 +43,7 @@ function Game() {
       weapon: "pistol",
       weaponAngle: 0,
       isMoving: 0,
+      isDead: false,
       _shootFrame: null,
       ...me,
     };
@@ -65,7 +67,7 @@ function Game() {
     localPlayerRef.current = localPlayer;
   }, [localPlayer]);
 
-  // Movement logic from the custom hook.
+  // Movement logic from the custom hook
   useMovement(
     keysRef,
     localPlayerRef,
@@ -81,7 +83,6 @@ function Game() {
     roomId
   );
 
-  //Get the shooting logic from the custom hook.
   useWeaponShooting({
     gameAreaRef,
     localPlayerRef,
@@ -94,7 +95,7 @@ function Game() {
   // Calculate weapon angle based on mouse position
   useEffect(() => {
     const me = localPlayerRef.current;
-    if (!me) return;
+    if (!me || me.isDead) return;
 
     const cx = me.x + PLAYER_SIZE / 2;
     const cy = me.y + PLAYER_SIZE / 2;
@@ -108,11 +109,16 @@ function Game() {
       return { ...prev, weaponAngle: angle };
     });
   }, [
-    mousePos.x, // only re-run when mouse actually moves
+    mousePos.x,
     mousePos.y,
-    localPlayer.x, // or when the player itself walks
+    localPlayer.x,
     localPlayer.y,
   ]);
+
+  // Handle respawn button click
+  const handleRespawn = () => {
+    socket.emit("player-respawn", { roomId });
+  };
 
   // Handle server updates
   useEffect(() => {
@@ -125,7 +131,11 @@ function Game() {
       const me = updatedPlayers.find((p) => p.name === playerName);
       if (me) {
         setLocalPlayer((prev) => {
-          const next = { ...prev, health: me.health };
+          const next = { 
+            ...prev, 
+            health: me.health,
+            isDead: me.isDead
+          };
           if (typeof me.weapon === "string") {
             next.weapon = me.weapon;
           }
@@ -152,6 +162,8 @@ function Game() {
         }}
       >
         {allPlayers.map((p) => {
+          if (p.isDead) return null;
+          
           const isLocal = p.name === playerName;
           const playerData = isLocal ? localPlayer : p;
 
@@ -164,6 +176,7 @@ function Game() {
                 name: playerData.name,
                 health: playerData.health,
                 weapon: playerData.weapon,
+                isDead: playerData.isDead,
                 _shootFrame: playerData._shootFrame,
               }}
               isLocal={isLocal}
@@ -177,17 +190,24 @@ function Game() {
             />
           );
         })}
-        {/* Projectiles */}
         <Tracers projectiles={projectiles} />
-        <Shop
-          money={money}
-          setMoney={setMoney}
-          currentWeapon={localPlayerRef.current.weapon}
-          keysRef={keysRef}
-          onEquip={(w) => {
-            setLocalPlayer((p) => ({ ...p, weapon: w }));
-          }}
-        />
+        
+        {/* Only show shop for living players */}
+        {!localPlayer.isDead && (
+          <Shop
+            money={money}
+            setMoney={setMoney}
+            currentWeapon={localPlayerRef.current.weapon}
+            keysRef={keysRef}
+            onEquip={(w) => {
+              setLocalPlayer((p) => ({ ...p, weapon: w }));
+            }}
+          />
+        )}
+        
+        {localPlayer.isDead && (
+          <RespawnScreen onRespawn={handleRespawn} />
+        )}
       </div>
     </div>
   );
