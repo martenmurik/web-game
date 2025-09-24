@@ -12,9 +12,56 @@ export default function useWeaponShooting({
   roomId,
   mousePosRef,
   isPaused,
+  setLocalPlayer, // Add this parameter
 }) {
   const lastTimeFired = useRef(0);
   const timeoutRef = useRef(null);
+  const lastAngleUpdateTime = useRef(0);
+
+  // Calculate weapon angle based on mouse position
+  useEffect(() => {
+    let animationFrameId;
+
+    const updateAngle = () => {
+      const now = Date.now();
+      if (now - lastAngleUpdateTime.current < 16.67) {
+        animationFrameId = requestAnimationFrame(updateAngle);
+        return; // Exit early if we updated too recently
+      }
+
+      const me = localPlayerRef.current;
+      if (!me || me.isDead) {
+        animationFrameId = requestAnimationFrame(updateAngle);
+        return;
+      }
+
+      const cx = me.x + PLAYER_SIZE / 2;
+      const cy = me.y + PLAYER_SIZE / 2;
+      const angle = Math.atan2(
+        mousePosRef.current.y - cy,
+        mousePosRef.current.x - cx
+      );
+
+      if (localPlayerRef.current.weaponAngle !== angle) {
+        // 1. Update the local state immediately for a responsive feel.
+        setLocalPlayer((prev) => ({ ...prev, weaponAngle: angle }));
+
+        // 2. Emit the new angle to the server so other players can see it.
+        socket.emit("player-update", {
+          roomId,
+          weaponAngle: angle,
+        });
+
+        lastAngleUpdateTime.current = now;
+      }
+
+      animationFrameId = requestAnimationFrame(updateAngle);
+    };
+
+    animationFrameId = requestAnimationFrame(updateAngle);
+
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [localPlayerRef, mousePosRef, setLocalPlayer, socket, roomId]);
 
   // Build & emit the projectile(s)
   const fireProjectile = useCallback(() => {

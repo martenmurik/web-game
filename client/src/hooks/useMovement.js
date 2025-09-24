@@ -14,7 +14,6 @@ export default function useMovement(
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
     const step = () => {
-
       if (isPaused) {
         raf = requestAnimationFrame(step);
         return;
@@ -59,7 +58,7 @@ export default function useMovement(
           roomId,
           x: nx,
           y: ny,
-          isMoving,
+          isMoving: isMoving,
         });
       }
 

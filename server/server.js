@@ -13,7 +13,11 @@ const MAP_WIDTH = 960;
 const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
 const PROJECTILE_SPEED = 40;
-const GAME_DURATION = 1 * 60;
+const CHEST_SIZE = 32;
+const MAX_CHESTS = 5;
+const MAX_TRIES_PER_CHEST = 50;
+const PADDING = 16; // extra space between chests (adjust if you want more gap)
+const MIN_SEPARATION = CHEST_SIZE + PADDING; // center-to-center minimum distance
 
 const rooms = {}; // { roomId: { hostId, players: [...], projectiles: [...], gameStartTime: timestamp } }
 
@@ -23,6 +27,47 @@ function getRandomSpawnPosition() {
     x: Math.random() * (MAP_WIDTH - 128) + 64,
     y: Math.random() * (MAP_HEIGHT - 160) + 96,
   };
+}
+
+// ensure room has chest array
+function ensureChests(room) {
+  if (!room.chestLocations) room.chestLocations = [];
+
+  function randomPos() {
+    return {
+      x: Math.random() * (MAP_WIDTH - 128) + 64,
+      y: Math.random() * (MAP_HEIGHT - 160) + 96,
+      state: 0,
+    };
+  }
+
+  function isFarEnough(pos, others) {
+    const minDistSq = MIN_SEPARATION * MIN_SEPARATION;
+    for (const o of others) {
+      const dx = pos.x - o.x;
+      const dy = pos.y - o.y;
+      if (dx * dx + dy * dy < minDistSq) return false;
+    }
+    return true;
+  }
+
+  while (room.chestLocations.length < MAX_CHESTS) {
+    let placed = false;
+    for (let attempt = 0; attempt < MAX_TRIES_PER_CHEST; attempt++) {
+      const candidate = randomPos();
+      if (isFarEnough(candidate, room.chestLocations)) {
+        room.chestLocations.push(candidate);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      console.warn(
+        "ensureChests: could not place more chests without overlap; stopping early"
+      );
+      break;
+    }
+  }
 }
 
 // Helper for projectile movement and collision
@@ -53,22 +98,45 @@ function updateProjectiles(roomId) {
         p.health = Math.max(0, prevHealth - 20);
         proj.hit = true;
         console.log(`Player ${p.name} hit! Health: ${p.health}`);
-        
+
         // Mark player as dead if health reaches 0
         if (p.health <= 0) {
           p.isDead = true;
           p.deaths = (p.deaths || 0) + 1;
           console.log(`Player ${p.name} died!`);
-          
+
           // Find shooter and increment kills
-          const shooter = room.players.find(shooter => shooter.id === proj.ownerId);
+          const shooter = room.players.find(
+            (shooter) => shooter.id === proj.ownerId
+          );
           if (shooter) {
             shooter.kills = (shooter.kills || 0) + 1;
-            console.log(`Player ${shooter.name} got a kill! Kills: ${shooter.kills}`);
+            console.log(
+              `Player ${shooter.name} got a kill! Kills: ${shooter.kills}`
+            );
           }
         }
       }
     });
+  });
+
+  // Chest collision detection
+  room.projectiles.forEach((proj) => {
+    if (room.chestLocations) {
+      room.chestLocations.forEach((chest) => {
+        if (
+          chest.state === 0 && // Only check unopened chests
+          proj.x >= chest.x &&
+          proj.x <= chest.x + CHEST_SIZE &&
+          proj.y >= chest.y &&
+          proj.y <= chest.y + CHEST_SIZE
+        ) {
+          chest.state = 1; // Change chest state to opened
+          proj.hit = true; // Mark projectile as hit
+          emitChests(roomId);
+        }
+      });
+    }
   });
 
   // Remove projectiles that hit or are out of bounds
@@ -93,6 +161,15 @@ const emitPlayers = (roomId) => {
   }
 };
 
+const emitChests = (roomId) => {
+  const room = rooms[roomId];
+  if (room) {
+    io.to(roomId).emit("chest-update", {
+      chestLocations: room.chestLocations || [],
+    });
+  }
+};
+
 // Helper to restart game
 function restartGame(roomId) {
   const room = rooms[roomId];
@@ -100,9 +177,9 @@ function restartGame(roomId) {
 
   // Reset game time
   room.gameStartTime = Date.now();
-  
+
   // Reset player states
-  room.players.forEach(p => {
+  room.players.forEach((p) => {
     const spawnPos = getRandomSpawnPosition();
     p.x = spawnPos.x;
     p.y = spawnPos.y;
@@ -112,10 +189,10 @@ function restartGame(roomId) {
     p.deaths = 0;
     p.votedContinue = false; // Reset votes
   });
-  
+
   // Clear projectiles
   room.projectiles = [];
-  
+
   // Notify clients that game is restarting
   console.log(`Game restarted in room ${roomId}`);
   io.to(roomId).emit("game-restarted");
@@ -132,6 +209,10 @@ io.on("connection", (socket) => {
     const roomId = Math.random().toString(36).substr(2, 6);
     rooms[roomId] = {
       hostId: socket.id,
+      chestsGenerating: false,
+      chestLocations: [],
+      gameStartTime: null,
+      paused: false,
       players: [
         {
           id: socket.id,
@@ -165,7 +246,7 @@ io.on("connection", (socket) => {
     if (room.players.length >= 4) return callback({ error: "Room is full" });
 
     const spawnPos = getRandomSpawnPosition();
-    
+
     room.players.push({
       id: socket.id,
       name: playerName,
@@ -180,7 +261,7 @@ io.on("connection", (socket) => {
       _shootFrame: null,
       kills: 0,
       deaths: 0,
-      votedContinue: false,
+      votedContinue: true,
     });
     socket.join(roomId);
     emitPlayers(roomId);
@@ -194,15 +275,34 @@ io.on("connection", (socket) => {
 
     const player = room.players.find((p) => p.id === socket.id);
     if (!player) return;
-    
+
+    // Reject if the player is already alive or a respawn is already in progress
+    if (!player.isDead) {
+      console.log("IGNORED RESPAWN: player not dead", {
+        roomId,
+        socketId: socket.id,
+        playerId: player.id,
+      });
+      return;
+    }
+    if (player.respawning) {
+      console.log("IGNORED RESPAWN: already respawning", {
+        roomId,
+        socketId: socket.id,
+        playerId: player.id,
+      });
+      return;
+    }
+
+    player.respawning = true;
+
     const spawnPos = getRandomSpawnPosition();
-    
+
     player.isDead = false;
     player.health = 100;
     player.x = spawnPos.x;
     player.y = spawnPos.y;
-    
-    console.log(`Player ${player.name} respawned at ${player.x}, ${player.y}`);
+    player.respawning = false;
     emitPlayers(roomId);
   });
 
@@ -211,12 +311,33 @@ io.on("connection", (socket) => {
     const room = rooms[roomId];
     if (room) {
       // Reset any previous votes
-      room.players.forEach(p => {
+      room.players.forEach((p) => {
         p.votedContinue = false;
       });
-      
+
       room.gameStartTime = Date.now();
+      // Send initial chest locations
       io.to(roomId).emit("game-started");
+    }
+  });
+
+  // request-based handler (clients should emit "request-chests")
+  socket.on("request-chests", ({ roomId, chestLocations }) => {
+    const room = rooms[roomId];
+    if (!room) return;
+    // ensure only one generator runs at a time
+    if (room.chestsGenerating) return; // another request already handling it
+    room.chestsGenerating = true;
+
+    if (chestLocations && Array.isArray(chestLocations)) {
+      room.chestLocations = chestLocations;
+    }
+
+    try {
+      ensureChests(room);
+      emitChests(roomId);
+    } finally {
+      room.chestsGenerating = false;
     }
   });
 
@@ -236,13 +357,15 @@ io.on("connection", (socket) => {
     // Mark this player as voted
     player.votedContinue = true;
     console.log(`Player ${player.name} voted to continue in room ${roomId}`);
-    
+
     // Check if all players have voted
-    const allVoted = room.players.every(p => p.votedContinue);
-    
+    const allVoted = room.players.every((p) => p.votedContinue);
+
     // If everyone has voted, restart the game
     if (allVoted) {
-      console.log(`All players voted to continue in room ${roomId}. Restarting game.`);
+      console.log(
+        `All players voted to continue in room ${roomId}. Restarting game.`
+      );
       restartGame(roomId);
     } else {
       // Just update player states to show the vote
@@ -254,29 +377,36 @@ io.on("connection", (socket) => {
   socket.on("leave-room", ({ roomId }) => {
     const room = rooms[roomId];
     if (!room) return;
-    
+
     // Remove player from room
     const playerIndex = room.players.findIndex((p) => p.id === socket.id);
     if (playerIndex !== -1) {
       const leavingPlayer = room.players[playerIndex];
       console.log(`Player ${leavingPlayer.name} left room ${roomId} manually`);
-      
+
       room.players.splice(playerIndex, 1);
-      
+
       // If room is now empty, delete it
       if (room.players.length === 0) {
-        console.log(`Room ${roomId} deleted - no players remaining after leave`);
+        console.log(
+          `Room ${roomId} deleted - no players remaining after leave`
+        );
         delete rooms[roomId];
       } else {
         // Reassign host if needed
         if (leavingPlayer.isHost && room.players.length > 0) {
           room.players[0].isHost = true;
           room.hostId = room.players[0].id;
-          console.log(`${room.players[0].name} is now host of room ${roomId} after leave`);
+          console.log(
+            `${room.players[0].name} is now host of room ${roomId} after leave`
+          );
         }
-        
+
         // Check if everyone remaining has voted to continue
-        if (room.players.length > 0 && room.players.every(p => p.votedContinue)) {
+        if (
+          room.players.length > 0 &&
+          room.players.every((p) => p.votedContinue)
+        ) {
           restartGame(roomId);
         } else {
           // Just broadcast player update
@@ -284,7 +414,7 @@ io.on("connection", (socket) => {
         }
       }
     }
-    
+
     socket.leave(roomId);
   });
 
@@ -317,7 +447,7 @@ io.on("connection", (socket) => {
 
       const player = room.players.find((p) => p.id === socket.id);
       if (!player) return;
-      
+
       // Don't process movement updates for dead players
       if (player.isDead) return;
 
@@ -381,10 +511,14 @@ io.on("connection", (socket) => {
 
       if (playerIndex !== -1) {
         const disconnectedPlayer = room.players[playerIndex];
-        console.log(`Player ${disconnectedPlayer.name} left room ${roomId} (disconnected)`);
+        console.log(
+          `Player ${disconnectedPlayer.name} left room ${roomId} (disconnected)`
+        );
 
         // Notify remaining players that someone quit
-        socket.to(roomId).emit("player-quit", { playerName: disconnectedPlayer.name });
+        socket
+          .to(roomId)
+          .emit("player-quit", { playerName: disconnectedPlayer.name });
 
         room.players.splice(playerIndex, 1);
 
@@ -400,10 +534,15 @@ io.on("connection", (socket) => {
               `${room.players[0].name} is now host of room ${roomId}`
             );
           }
-          
+
           // Check if everyone remaining has voted to continue
-          if (room.players.length > 0 && room.players.every(p => p.votedContinue)) {
-            console.log(`After player disconnected, all remaining players had voted to continue. Restarting game.`);
+          if (
+            room.players.length > 0 &&
+            room.players.every((p) => p.votedContinue)
+          ) {
+            console.log(
+              `After player disconnected, all remaining players had voted to continue. Restarting game.`
+            );
             restartGame(roomId);
           } else {
             emitPlayers(roomId);
@@ -415,16 +554,21 @@ io.on("connection", (socket) => {
   });
 });
 
-// Periodically update and broadcast projectiles for all rooms
+// Update rooms at ~60fps
 setInterval(() => {
   for (const roomId in rooms) {
     const room = rooms[roomId];
-    if (room && !room.paused && room.projectiles && room.projectiles.length > 0) {
+    if (
+      room &&
+      !room.paused &&
+      room.projectiles &&
+      room.projectiles.length > 0
+    ) {
       updateProjectiles(roomId);
       emitPlayers(roomId);
     }
   }
-}, 33);
+}, 16.67);
 
 // Log room status periodically for debugging
 setInterval(() => {
@@ -433,7 +577,11 @@ setInterval(() => {
     console.log(`Active rooms: ${roomCount}`);
     Object.entries(rooms).forEach(([roomId, room]) => {
       console.log(
-        `  Room ${roomId}: ${room.players.length} players, ${room.projectiles.length} projectiles, votes: ${room.players.filter(p => p.votedContinue).length}/${room.players.length}`
+        `  Room ${roomId}: ${room.players.length} players, ${
+          room.projectiles.length
+        } projectiles, votes: ${
+          room.players.filter((p) => p.votedContinue).length
+        }/${room.players.length}`
       );
     });
   }

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import "./Tracers.css";
 
 const TICK_MS = 33; // server update interval
 

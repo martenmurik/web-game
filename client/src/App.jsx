@@ -15,11 +15,11 @@ function App() {
   const [error, setError] = useState("");
 
   const resetLobbyState = () => {
-      setRoomId(null);
-      setIsHost(false);
-      setPlayers([]);
-      setGameStarted(false);
-      setError("");
+    setRoomId(null);
+    setIsHost(false);
+    setPlayers([]);
+    setGameStarted(false);
+    setError("");
   };
 
   useEffect(() => {
@@ -40,7 +40,7 @@ function App() {
 
     socket.on("player-update", handlePlayerUpdate);
     socket.on("disconnect", handleDisconnect);
-    
+
     return () => {
       socket.off("player-update", handlePlayerUpdate);
       socket.off("disconnect", handleDisconnect);
