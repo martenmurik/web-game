@@ -1,8 +1,10 @@
 const http = require("http");
 const { Server } = require("socket.io");
 const dotenv = require("dotenv");
-dotenv.config();
+const path = require("path");
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+console.log("FRONTEND_URL =", FRONTEND_URL);
 const server = http.createServer();
 const io = new Server(server, {
   cors: { origin: FRONTEND_URL, methods: ["GET", "POST"] },
