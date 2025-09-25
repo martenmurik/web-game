@@ -18,6 +18,7 @@ const Player = ({
   const [feetFrameIndex, setFeetFrameIndex] = useState(0);
   const [spritesheets, setSpritesheets] = useState(null);
   const prevMyShots = useRef([]);
+  const [flashTrigger, setFlashTrigger] = useState(0);
 
   const SPRITESHEET_PATHS = {
     feet: {
@@ -75,6 +76,7 @@ const Player = ({
 
       const myShots = projectiles.filter((p) => p.ownerId === player?.id);
       if (myShots.length > prevMyShots.current.length) {
+        setFlashTrigger((prev) => prev + 1);
         setShootFrame(0);
       }
       prevMyShots.current = myShots;
@@ -85,6 +87,19 @@ const Player = ({
       socket.off("player-update", onUpdate);
     };
   }, [socket, player?.id, setShootFrame]);
+
+  const playerRef = useRef(null);
+  // Whenever shootFrame changes, trigger a flash
+  useEffect(() => {
+    if (flashTrigger && playerRef.current) {
+      const el = playerRef.current;
+      el.classList.add("flash");
+      const timeout = setTimeout(() => {
+        el.classList.remove("flash");
+      }, 80);
+      return () => clearTimeout(timeout);
+    }
+  }, [flashTrigger]);
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +250,7 @@ const Player = ({
 
   return (
     <div
+      ref={playerRef}
       key={player.id}
       className="player"
       style={{

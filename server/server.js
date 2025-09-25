@@ -12,7 +12,7 @@ const io = new Server(server, {
 const MAP_WIDTH = 960;
 const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
-const PROJECTILE_SPEED = 40;
+const PROJECTILE_SPEED = 20;
 const CHEST_SIZE = 32;
 const MAX_CHESTS = 5;
 const MAX_TRIES_PER_CHEST = 50;
@@ -176,7 +176,7 @@ function restartGame(roomId) {
   if (!room) return;
 
   // Reset game time
-  room.gameStartTime = Date.now();
+  room.gameStartTime = null;
 
   // Reset player states
   room.players.forEach((p) => {
@@ -205,6 +205,8 @@ io.on("connection", (socket) => {
   // Create a new room
   socket.on("create-room", ({ playerName }, callback) => {
     if (!playerName) return callback({ error: "Player name is required" });
+    if (playerName.length > 15)
+      return callback({ error: "Player name is over 15 characters long" });
 
     const roomId = Math.random().toString(36).substr(2, 6);
     rooms[roomId] = {
@@ -388,20 +390,14 @@ io.on("connection", (socket) => {
 
       // If room is now empty, delete it
       if (room.players.length === 0) {
-        console.log(
-          `Room ${roomId} deleted - no players remaining after leave`
-        );
+        emitPlayers(roomId);
         delete rooms[roomId];
       } else {
         // Reassign host if needed
-        if (leavingPlayer.isHost && room.players.length > 0) {
+        if (leavingPlayer.isHost) {
           room.players[0].isHost = true;
           room.hostId = room.players[0].id;
-          console.log(
-            `${room.players[0].name} is now host of room ${roomId} after leave`
-          );
         }
-
         // Check if everyone remaining has voted to continue
         if (
           room.players.length > 0 &&

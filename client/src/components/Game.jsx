@@ -13,6 +13,8 @@ import Scoreboard from "./Scoreboard";
 import InGameMenu from "./InGameMenu";
 import Notification from "./Notification";
 import Chest from "./Chest";
+import coinSound from "/assets/coin.mp3?url";
+import { playGameMusic, stopMusic } from "../utils/musicManager";
 import "./Game.css";
 
 const MAP_WIDTH = 960;
@@ -20,8 +22,10 @@ const MAP_HEIGHT = 640;
 const PLAYER_SIZE = 40;
 const RUN_SPEED = 6;
 const WALK_SPEED = 4.5;
-const GAME_DURATION = 2 * 60;
+const GAME_DURATION = 3 * 60;
 const MAX_CHESTS = 5;
+
+const coinAudio = new Audio(coinSound);
 
 //Firerate delays in ms
 const WEAPON_FIRERATES = {
@@ -85,6 +89,13 @@ function Game() {
   useEffect(() => {
     localPlayerRef.current = localPlayer;
   }, [localPlayer]);
+
+  useEffect(() => {
+    playGameMusic(0.6); //60% Loudness
+    return () => {
+      stopMusic();
+    };
+  }, []);
 
   // Game timer logic
   useEffect(() => {
@@ -186,6 +197,8 @@ function Game() {
       });
       // If near a chest remove it and give money
       if (chestIndex !== -1) {
+        const clone = coinAudio.cloneNode();
+        clone.play().catch(() => {});
         const newChests = [...chestLocations];
         newChests.splice(chestIndex, 1);
         setChestLocations(newChests);
@@ -252,7 +265,7 @@ function Game() {
     [socket, roomId, playerName]
   );
   const handleQuit = useCallback(() => {
-    socket.disconnect();
+    socket.emit("leave-room", { roomId });
   }, [socket]);
 
   const pauseOverlay = isPaused && !isMenuOpen && (

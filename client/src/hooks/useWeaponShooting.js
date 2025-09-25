@@ -1,8 +1,17 @@
 //This hook handles weapon firing logic, including rate-limiting and shotgun spread.
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
+import rifleStop from "/assets/rifle-stop.wav?url";
+import rifleLoop from "/assets/rifle-loop.wav?url";
+import shotgunShoot from "/assets/shotgun-shoot.wav?url";
+import pistolShoot from "/assets/pistol-shoot.wav?url";
+import { stopAudio, startManualLoop, stopManualLoop } from "../utils/audio";
 
 const PLAYER_SIZE = 32; // or import from your constants
 const SHOTGUN_PELLETS = 5;
+const shotgunShootAudio = new Audio(shotgunShoot);
+const rifleStopAudio = new Audio(rifleStop);
+const rifleLoopAudio = new Audio(rifleLoop); //1360ms long
+const pistolShootAudio = new Audio(pistolShoot);
 
 export default function useWeaponShooting({
   gameAreaRef,
@@ -17,8 +26,61 @@ export default function useWeaponShooting({
   const lastTimeFired = useRef(0);
   const timeoutRef = useRef(null);
   const lastAngleUpdateTime = useRef(0);
+  const [shootingState, setShootingState] = useState(false);
+  const shootingStateRef = useRef(false);
+  const lastSoundTime = useRef(0);
 
-  // Calculate weapon angle based on mouse position
+  function playSound(weapon) {
+    const now = Date.now();
+    const fireRate = weaponFireRates[weapon];
+
+    if (weapon === "shotgun") {
+      if (now - lastSoundTime.current >= fireRate) {
+        lastSoundTime.current = now;
+        const clone = shotgunShootAudio.cloneNode();
+        clone.play().catch(() => {});
+      }
+    }
+
+    if (weapon === "pistol") {
+      if (now - lastSoundTime.current >= fireRate) {
+        lastSoundTime.current = now;
+        const clone = pistolShootAudio.cloneNode();
+        clone.play().catch(() => {});
+      }
+    }
+
+    if (weapon === "rifle") {
+      stopAudio(rifleStopAudio); // clear any stuck stop sound
+      startManualLoop(rifleLoopAudio, 3030); // continuous loop
+    }
+  }
+
+  function stopSound(weapon) {
+    const now = Date.now();
+    const elapsed = now - lastTimeFired.current;
+
+    if (weapon === "rifle") {
+      const stopFn = () => {
+        stopManualLoop(rifleLoopAudio);
+        stopAudio(rifleStopAudio);
+        rifleStopAudio.play(); // play the tail
+      };
+
+      if (elapsed <= 90) {
+        setTimeout(stopFn, 90 - elapsed);
+      } else {
+        stopFn();
+      }
+    }
+  }
+
+  //Weapons sounds hook
+  useEffect(() => {
+    shootingStateRef.current = shootingState;
+  }, [shootingState]);
+
+  // Calculate weapon angle calculation
   useEffect(() => {
     let animationFrameId;
 
@@ -111,6 +173,11 @@ export default function useWeaponShooting({
     const weapon = localPlayerRef.current?.weapon;
     const delay = weaponFireRates[weapon] ?? weaponFireRates.pistol;
 
+    // Play sound (rate-limited here)
+    if (weapon === "pistol" || weapon === "shotgun") {
+      playSound(weapon); // one-shot sounds
+    }
+
     if (now - lastTimeFired.current < delay) return false;
     lastTimeFired.current = now;
     fireProjectile();
@@ -119,18 +186,23 @@ export default function useWeaponShooting({
 
   // Mouse down/up for continuous fire
   useEffect(() => {
-    let firing = false;
-
     const onDown = (e) => {
       if (isPaused || e.button !== 0) return;
       if (!gameAreaRef.current?.contains(e.target)) return;
-      firing = true;
+      setShootingState(true);
+      const weapon = localPlayerRef.current?.weapon;
+      if (weapon === "rifle") {
+        playSound(weapon); // start loop once
+      }
+
       tryFire();
       loopFire();
     };
     const onUp = (e) => {
       if (e.button !== 0) return;
-      firing = false;
+      setShootingState(false);
+      const weapon = localPlayerRef.current?.weapon;
+      stopSound(weapon);
       clearTimeout(timeoutRef.current);
     };
 
@@ -142,7 +214,7 @@ export default function useWeaponShooting({
       const wait = Math.max(0, delay - since);
 
       timeoutRef.current = setTimeout(() => {
-        if (firing && tryFire()) {
+        if (shootingStateRef && tryFire()) {
           loopFire();
         }
       }, wait);
