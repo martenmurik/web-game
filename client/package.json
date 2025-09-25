@@ -8,11 +8,14 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "ngrok": "ngrok http 5173"
+    "serve": "concurrently \"http-server dist -p 3000\" \"node start-server.js\"",
+    "build-and-serve": "npm run build && npm run serve",
+    "postinstall": "node install-server.js"
   },
   "dependencies": {
+    "concurrently": "^9.2.1",
     "dotenv": "^17.0.0",
-    "ngrok": "^5.0.0-beta.2",
+    "http-server": "^14.1.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "socket.io-client": "^4.8.1"

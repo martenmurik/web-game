@@ -1,11 +1,11 @@
-const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
-
-const app = express();
-const server = http.createServer(app);
+const dotenv = require("dotenv");
+dotenv.config();
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const server = http.createServer();
 const io = new Server(server, {
-  cors: { origin: "*", methods: ["GET", "POST"] },
+  cors: { origin: FRONTEND_URL, methods: ["GET", "POST"] },
 });
 
 // Match the client-side constants
