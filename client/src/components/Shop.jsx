@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useGame } from "./GameContext";
 import "./Shop.css";
 import equip from "/assets/equip.mp3?url";
