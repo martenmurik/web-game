@@ -4,6 +4,7 @@ import { io } from "socket.io-client";
 import { GameProvider } from "./components/GameContext";
 import Game from "./components/Game";
 import ShowKeybinds from "./components/ShowKeybinds.jsx";
+import FPSCounter from "./components/FpsCounter.jsx";
 
 const socket = io(import.meta.env.VITE_SERVER_URL || "http://localhost:3001");
 
@@ -86,6 +87,7 @@ function App() {
         <>
           <ShowKeybinds />
           <Game />
+          <FPSCounter />
         </>
       )}
     </GameProvider>
