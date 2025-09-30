@@ -3,6 +3,7 @@ import Lobby from "./components/Lobby";
 import { io } from "socket.io-client";
 import { GameProvider } from "./components/GameContext";
 import Game from "./components/Game";
+import ShowKeybinds from "./components/ShowKeybinds.jsx";
 
 const socket = io(import.meta.env.VITE_SERVER_URL || "http://localhost:3001");
 
@@ -82,7 +83,10 @@ function App() {
           setError={setError}
         />
       ) : (
-        <Game />
+        <>
+          <ShowKeybinds />
+          <Game />
+        </>
       )}
     </GameProvider>
   );
