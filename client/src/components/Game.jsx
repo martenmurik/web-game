@@ -174,6 +174,7 @@ function Game() {
   useWeaponShooting({
     gameAreaRef,
     localPlayerRef,
+    localPlayer,
     weaponFireRates: WEAPON_FIRERATES,
     socket,
     roomId,
@@ -340,7 +341,9 @@ function Game() {
               key={authoritative.id}
               player={{
                 id: playerData.id,
-                position: { x: playerData.x, y: playerData.y }, // server positions
+                position: isLocal
+                  ? { x: localPlayer.x, y: localPlayer.y } // Use the locations gotten from useMovement.js
+                  : { x: playerData.x, y: playerData.y }, // server interpolated locations for other players
                 name: playerData.name,
                 health: playerData.health,
                 weapon: playerData.weapon,
@@ -352,7 +355,7 @@ function Game() {
               isLocal={isLocal}
               weapon={playerData.weapon}
               weaponAngle={playerData.weaponAngle}
-              isMoving={playerData.isMoving}
+              isMoving={isLocal ? localPlayer.isMoving : playerData.isMoving}
               keys={keysRef}
               shootFrame={isLocal ? shootFrame : null}
               setShootFrame={isLocal ? setShootFrame : () => {}}
