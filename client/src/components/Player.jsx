@@ -2,6 +2,15 @@ import React, { useState, useEffect, useRef } from "react";
 
 import { useGame } from "./GameContext";
 import "./Player.css";
+import playerHit from "/assets/player-hit.mp3";
+import localPlayerHit from "/assets/local-player-hit.mp3";
+
+const localPlayerHitSegments = {
+  1: { start: 0.024, end: 0.741 },
+  2: { start: 0.905, end: 1.845 },
+  3: { start: 2.227, end: 2.695 },
+  4: { start: 2.902, end: 3.267 },
+};
 
 const Player = ({
   player,
@@ -66,6 +75,41 @@ const Player = ({
       },
     },
   };
+
+  useEffect(() => {
+    if (player.health < 100) {
+      if (isLocal) {
+        // Define start/end times (seconds) for each segment in localPlayerHit
+        const audioSegments = localPlayerHitSegments;
+
+        const randomSegmentIndex = Math.floor(Math.random() * 4) + 1;
+        const segment = audioSegments[randomSegmentIndex];
+
+        const localPlayerHitAudio = new Audio(localPlayerHit);
+
+        if (randomSegmentIndex === 4) {
+          localPlayerHitAudio.volume = 1;
+        } else {
+          localPlayerHitAudio.volume = 0.6;
+        }
+        localPlayerHitAudio.currentTime = segment.start;
+
+        const onTimeUpdate = () => {
+          if (localPlayerHitAudio.currentTime >= segment.end) {
+            localPlayerHitAudio.pause();
+            localPlayerHitAudio.removeEventListener("timeupdate", onTimeUpdate);
+          }
+        };
+
+        localPlayerHitAudio.addEventListener("timeupdate", onTimeUpdate);
+        localPlayerHitAudio.play();
+      } else {
+        const playerHitAudio = new Audio(playerHit);
+        playerHitAudio.volume = 0.6;
+        playerHitAudio.play();
+      }
+    }
+  }, [player.health]);
 
   useEffect(() => {
     const onUpdate = ({ projectiles }) => {

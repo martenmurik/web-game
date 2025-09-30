@@ -31,9 +31,9 @@ function getRandomSpawnPosition() {
   };
 }
 
-// ensure room has chest array
 function ensureChests(room) {
   if (!room.chestLocations) room.chestLocations = [];
+  if (!room.pendingChestSpawns) room.pendingChestSpawns = 0; // track scheduled spawns
 
   function randomPos() {
     return {
@@ -53,23 +53,45 @@ function ensureChests(room) {
     return true;
   }
 
-  while (room.chestLocations.length < MAX_CHESTS) {
+  function spawnChest() {
+    // only spawn if total (active + pending) < MAX_CHESTS
+    if (room.chestLocations.length + room.pendingChestSpawns >= MAX_CHESTS) {
+      room.pendingChestSpawns = Math.max(room.pendingChestSpawns - 1, 0);
+      return;
+    }
+
+    room.pendingChestSpawns++;
+
     let placed = false;
     for (let attempt = 0; attempt < MAX_TRIES_PER_CHEST; attempt++) {
       const candidate = randomPos();
       if (isFarEnough(candidate, room.chestLocations)) {
         room.chestLocations.push(candidate);
+        emitChests(room.id);
         placed = true;
         break;
       }
     }
+
+    room.pendingChestSpawns = Math.max(room.pendingChestSpawns - 1, 0);
+
     if (!placed) {
       console.warn(
         "ensureChests: could not place more chests without overlap; stopping early"
       );
-      break;
+      return;
+    }
+
+    // schedule next chest spawn if needed
+    if (room.chestLocations.length + room.pendingChestSpawns < MAX_CHESTS) {
+      const delay = 1000 + Math.random() * 2000; // 1–3s delay
+      setTimeout(spawnChest, delay);
     }
   }
+
+  // start the spawning process with a small random delay
+  const initialDelay = 500 + Math.random() * 500; // 0.5–1s
+  setTimeout(spawnChest, initialDelay);
 }
 
 // Helper for projectile movement and collision
