@@ -11,6 +11,9 @@ export default function useMovement(
 ) {
   useEffect(() => {
     let raf;
+    let lastEmitTime = 0;
+    const EMIT_INTERVAL = 33;
+
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
     const step = () => {
@@ -48,18 +51,21 @@ export default function useMovement(
         ny = clamp(me.y + dy * speed, 64, MAP_HEIGHT - PLAYER_SIZE - 32);
       }
 
-      // ← only update/emit if something actually changed
       if (nx !== me.x || ny !== me.y || isMoving !== me.isMoving) {
         const updated = { ...me, x: nx, y: ny, isMoving };
         localPlayerRef.current = updated;
         setLocalPlayer(updated);
 
-        socket.emit("player-update", {
-          roomId,
-          x: nx,
-          y: ny,
-          isMoving: isMoving,
-        });
+        const now = Date.now();
+        if (now - lastEmitTime >= EMIT_INTERVAL) {
+          socket.emit("player-update", {
+            roomId,
+            x: nx,
+            y: ny,
+            isMoving: isMoving,
+          });
+          lastEmitTime = now;
+        }
       }
 
       raf = requestAnimationFrame(step);
