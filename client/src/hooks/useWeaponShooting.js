@@ -17,6 +17,7 @@ export default function useWeaponShooting({
   gameAreaRef,
   localPlayerRef,
   weaponFireRates,
+  localPlayer,
   socket,
   roomId,
   mousePosRef,
@@ -29,6 +30,7 @@ export default function useWeaponShooting({
   const [shootingState, setShootingState] = useState(false);
   const shootingStateRef = useRef(false);
   const lastSoundTime = useRef(0);
+  const shootingStartGun = useRef(null);
 
   function playSound(weapon) {
     const now = Date.now();
@@ -79,6 +81,13 @@ export default function useWeaponShooting({
   useEffect(() => {
     shootingStateRef.current = shootingState;
   }, [shootingState]);
+
+  // Stop audio cancel the loop any time you change guns
+  useEffect(() => {
+    stopSound(shootingStartGun.current);
+    clearTimeout(timeoutRef.current);
+    setShootingState(false);
+  }, [localPlayer.weapon]);
 
   // Calculate weapon angle calculation
   useEffect(() => {
@@ -182,7 +191,7 @@ export default function useWeaponShooting({
     lastTimeFired.current = now;
     fireProjectile();
     return true;
-  }, [localPlayerRef, weaponFireRates, fireProjectile]);
+  }, [weaponFireRates, fireProjectile]);
 
   // Mouse down/up for continuous fire
   useEffect(() => {
@@ -191,18 +200,17 @@ export default function useWeaponShooting({
       if (!gameAreaRef.current?.contains(e.target)) return;
       setShootingState(true);
       const weapon = localPlayerRef.current?.weapon;
+      shootingStartGun.current = weapon;
       if (weapon === "rifle") {
         playSound(weapon); // start loop once
       }
-
       tryFire();
       loopFire();
     };
     const onUp = (e) => {
       if (e.button !== 0) return;
       setShootingState(false);
-      const weapon = localPlayerRef.current?.weapon;
-      stopSound(weapon);
+      stopSound(shootingStartGun.current);
       clearTimeout(timeoutRef.current);
     };
 
@@ -227,5 +235,5 @@ export default function useWeaponShooting({
       window.removeEventListener("mouseup", onUp);
       clearTimeout(timeoutRef.current);
     };
-  }, [gameAreaRef, localPlayerRef, weaponFireRates, tryFire, isPaused]);
+  }, [gameAreaRef, weaponFireRates, tryFire, isPaused]);
 }
