@@ -31,14 +31,25 @@ export default function useGameEvents({
 
       if (me) {
         setLocalPlayer((prev) => {
-          const next = {
-            ...prev,
-            health: me.health,
-            isDead: me.isDead,
-            kills: me.kills ?? prev.kills ?? 0,
-            deaths: me.deaths ?? prev.deaths ?? 0,
-            isMoving: me.isMoving,
-          };
+          const isRespawn =
+            (prev.isDead && !me.isDead) ||
+            (prev.health <= 0 && me.health > 0) ||
+            me.justRespawned === true;
+
+          const next = { ...prev };
+
+          //Always overwrite these fields
+          next.health = me.health;
+          next.isDead = me.isDead;
+          next.kills = me.kills ?? prev.kills ?? 0;
+          next.deaths = me.deaths ?? prev.deaths ?? 0;
+          next.isMoving = me.isMoving;
+
+          //Overwrite localplayer position if player is respawning
+          if (isRespawn) {
+            next.x = me.x;
+            next.y = me.y;
+          }
 
           if (typeof me.weapon === "string") {
             next.weapon = me.weapon;
