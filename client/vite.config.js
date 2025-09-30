@@ -1,14 +1,13 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react-swc';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react-swc";
 
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: 'dist', // where the production build goes
+    outDir: "dist",
   },
   server: {
-    host: true, // only matters for dev
-    port: 3000, // only matters for dev
-  }
+    host: true,
+    port: 3000,
+  },
 });
-
