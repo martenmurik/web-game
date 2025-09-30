@@ -31,38 +31,8 @@ export default function useGameEvents({
 
       if (me) {
         setLocalPlayer((prev) => {
-          const dx = me.x - prev.x;
-          const dy = me.y - prev.y;
-          const distSq = dx * dx + dy * dy;
-
-          const SNAP_DISTANCE_SQ = 32 * 32;
-
-          const isRespawn =
-            (prev.isDead && !me.isDead) ||
-            (prev.health <= 0 && me.health > 0) ||
-            me.justRespawned === true;
-
-          let nextX, nextY;
-
-          if (isRespawn) {
-            // always snap on respawn
-            nextX = me.x;
-            nextY = me.y;
-          } else if (distSq > SNAP_DISTANCE_SQ) {
-            // if drift is huge, snap
-            nextX = me.x;
-            nextY = me.y;
-          } else {
-            // otherwise, lerp smoothly toward server position
-            const alpha = 0.1; // 0.1 = 10% correction per update
-            nextX = prev.x + (me.x - prev.x) * alpha;
-            nextY = prev.y + (me.y - prev.y) * alpha;
-          }
-
           const next = {
             ...prev,
-            x: nextX,
-            y: nextY,
             health: me.health,
             isDead: me.isDead,
             kills: me.kills ?? prev.kills ?? 0,
