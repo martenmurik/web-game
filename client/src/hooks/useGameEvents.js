@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 export default function useGameEvents({
+  gameEnded,
   socket,
   playerName,
   setAllPlayers,
@@ -45,8 +46,7 @@ export default function useGameEvents({
           next.deaths = me.deaths ?? prev.deaths ?? 0;
           next.isMoving = me.isMoving;
 
-          //Overwrite localplayer position if player is respawning
-          if (isRespawn) {
+          if (isRespawn || gameEnded) {
             next.x = me.x;
             next.y = me.y;
           }
@@ -98,5 +98,5 @@ export default function useGameEvents({
       socket.off("game-resumed", handleGameResumed);
       socket.off("player-quit", handlePlayerQuit);
     };
-  }, [socket, playerName]);
+  }, [socket, playerName, gameEnded]);
 }

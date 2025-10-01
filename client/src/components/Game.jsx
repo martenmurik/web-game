@@ -144,6 +144,7 @@ function Game() {
     socket,
     playerName,
     notificationId,
+    gameEnded,
     setAllPlayers,
     setProjectiles,
     setLocalPlayer,
