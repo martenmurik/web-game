@@ -29,20 +29,13 @@
   color: #eee;
 }
 
-.respawn-button {
-  background-color: #d32f2f;
-  color: white;
-  border: none;
-  padding: 0.8rem 2rem;
-  font-size: 1.2rem;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.respawn-button:hover {
-  background-color: #f44336;
-  transform: scale(1.05);
+/* Base style for the timer; actual color, glow, and scale are dynamic */
+.respawn-timer {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-top: 1rem;
+  letter-spacing: 1px;
+  transition: transform 0.05s, color 0.05s, text-shadow 0.05s;
 }
 
 @keyframes fadeIn {
