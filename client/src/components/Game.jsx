@@ -232,6 +232,7 @@ function Game() {
       setGameEnded(false);
       // Hide scoreboard
       setShowScoreboard(false);
+      setMoney(0);
 
       // Reset player state
       setLocalPlayer((prev) => ({

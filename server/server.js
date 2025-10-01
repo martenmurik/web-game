@@ -207,6 +207,7 @@ function restartGame(roomId) {
     const spawnPos = getRandomSpawnPosition();
     p.x = spawnPos.x;
     p.y = spawnPos.y;
+    p.weapon = "pistol";
     p.health = 100;
     p.isDead = false;
     p.kills = 0;
