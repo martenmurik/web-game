@@ -198,6 +198,7 @@ export default function useWeaponShooting({
     const onDown = (e) => {
       if (isPaused || e.button !== 0) return;
       if (!gameAreaRef.current?.contains(e.target)) return;
+      if (localPlayerRef.current.health === 0) return;
       setShootingState(true);
       const weapon = localPlayerRef.current?.weapon;
       shootingStartGun.current = weapon;
