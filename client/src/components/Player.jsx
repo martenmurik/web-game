@@ -258,10 +258,6 @@ const Player = ({
         setShootFrame(0);
       }
     });
-
-    return () => {
-      socket.off("player-update");
-    };
   }, [socket, player.id]);
 
   if (!spritesheets || player.isDead) {
