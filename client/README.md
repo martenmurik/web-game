@@ -137,14 +137,14 @@ Server validates updates and broadcasts room state (`emitPlayers`).
 
 ### Client
 
-- `client/src/hooks/useGameEvents.js` — handles incoming server events
-- `client/src/hooks/useWeaponShooting.js` — emits projectile updates
-- `client/src/hooks/useMovement.js` — emits player movement
-- `client/src/components/Shop.jsx` — weapon purchases / hotbar logic
-- `client/src/components/Scoreboard.tsx` — scoreboard, leave-room, continue-vote
-- `client/src/components/Player.jsx` — listens to `player-update` for shooting animations
-- `client/src/App.jsx` — lobby/game view routing
-- `client/src/Game.jsx` — main rendering & loop logic
+- `client/src/hooks/useGameEvents.js` — Central listener for server events; updates local and global player state, projectiles, chest locations, pause/game-end state, and triggers notifications.
+- `client/src/hooks/useWeaponShooting.js` — Manages weapon firing: handles rate-limiting, shotgun spread, aiming angles, mouse input, firing projectiles, playing/stopping weapon audio, and syncing weapon state with the server.
+- `client/src/hooks/useMovement.js` — Processes keyboard input for player movement, applies walk/run speed, clamps to map boundaries, updates local state, and emits `player-update` events to the server at a controlled rate.
+- `client/src/components/Shop.jsx` — Weapon purchase and equip system; manages hotbar state, owned weapons, money, audio feedback, keyboard shortcuts, and emits server updates on weapon changes.
+- `client/src/components/Scoreboard.jsx` — Displays live player stats, kills/deaths/KD, handles post-game voting to continue, tracks local vote state, and allows returning to the lobby.
+- `client/src/components/Player.jsx` — Renders player entities; listens to `player-update` for movement, shooting, weapon angles, and animations like death/respawn.
+- `client/src/App.jsx` — Top-level routing and view management between lobby, game, and shop; initializes global contexts and socket connections.
+- `client/src/Game.jsx` — Core game container and orchestrator. Initializes game state, sets up custom hooks (`useGameEvents`, `useMovement`, `useWeaponShooting`), handles input, timers, and chest interactions. Coordinates rendering of players, projectiles, shop, respawn screens, scoreboard, and chests. Manages pause/menu overlays, notifications, background music, and emits server events for movement, shooting, respawn, pause/resume, and quitting.
 
 ### Server
 
