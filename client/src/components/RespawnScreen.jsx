@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./RespawnScreen.css";
-import { useGame } from "./GameContext";
 
 export default function RespawnScreen({ onRespawn }) {
-  const { playerName } = useGame();
   const [cooldown, setCooldown] = useState(5.0);
 
   useEffect(() => {

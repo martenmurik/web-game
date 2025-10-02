@@ -251,12 +251,6 @@ const Player = ({
   }, [shootFrame]);
 
   useEffect(() => {
-    function handleRemoteShoot({ id }) {
-      if (id === player.id) {
-        setShootFrame(0);
-      }
-    }
-
     socket.on("player-update", (payload) => {
       // server will send back { players, projectiles, … }
       // find if this payload contains a projectile from this player
@@ -266,7 +260,7 @@ const Player = ({
     });
 
     return () => {
-      socket.off("player-shoot", handleRemoteShoot);
+      socket.off("player-update");
     };
   }, [socket, player.id]);
 
