@@ -2,9 +2,9 @@ import React from "react";
 
 const Keybinds = () => {
   const keybinds = [
-    { action: "Move", keys: ["W", "A", "S", "D"] },
+    { action: "Move", keys: ["W", "A", "S", "D", "Shift"] },
     { action: "Switch", keys: ["1", "2", "3"] },
-    { action: "Run", keys: ["Shift"] },
+    { action: "Pick up", keys: ["E"] },
     { action: "Shoot", keys: ["🖱 LMB"] },
     { action: "Menu", keys: ["Escape"] },
     { action: "Scoreboard", keys: ["Tab"] },
@@ -33,11 +33,11 @@ const styles = {
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    gap: "20px", // space between each action
+    gap: "16px",
     backgroundColor: "#1c1c1c",
     color: "#fff",
-    padding: "10px 15px",
-    borderRadius: "12px",
+    padding: "8px 16px",
+    borderRadius: "5px",
     fontFamily: "Arial, sans-serif",
     boxShadow: "0 0 15px rgba(0,0,0,0.5)",
     flexWrap: "wrap",
@@ -45,7 +45,7 @@ const styles = {
   item: {
     display: "flex",
     alignItems: "center",
-    gap: "6px", // smaller gap between action and keys
+    gap: "8px",
   },
   action: {
     fontWeight: "bold",
@@ -53,7 +53,7 @@ const styles = {
   },
   keysContainer: {
     display: "flex",
-    gap: "4px", // smaller gap between keys
+    gap: "4px",
   },
   key: {
     display: "inline-block",

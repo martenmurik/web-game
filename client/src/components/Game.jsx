@@ -204,7 +204,7 @@ function Game() {
         const newChests = [...chestLocations];
         newChests.splice(chestIndex, 1);
         setChestLocations(newChests);
-        setMoney((prev) => prev + 25);
+        setMoney((prev) => prev + 12.5);
         socket.emit("request-chests", { roomId, chestLocations: newChests });
       }
     }
@@ -232,6 +232,7 @@ function Game() {
       setGameEnded(false);
       // Hide scoreboard
       setShowScoreboard(false);
+      setMoney(0);
 
       // Reset player state
       setLocalPlayer((prev) => ({
